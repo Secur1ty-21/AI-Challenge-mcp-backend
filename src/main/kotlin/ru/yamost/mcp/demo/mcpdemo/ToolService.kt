@@ -56,8 +56,7 @@ class ToolService(
         ToolInfo(
             name = "tasks",
             description = "Управление задачами: создание, обновление, пометка выполненными, получение списка за день." +
-                    "При получении списка за день по умолчанию можно выставить сегодняшний день." +
-                    "При удалении задачи необходимо сначала получить список задач. В списке задач надо найти похожую задачу по описанию. После чего выполнить удаление по id",
+                    "При удалении или выполнении задачи необходимо сначала получить список задач (action: list). В списке задач надо найти похожую задачу по описанию. После чего выполнить удаление по id (action:complete)",
             inputSchema = InputSchema(
                 type = "object",
                 properties = mapOf(
@@ -186,7 +185,9 @@ class ToolService(
         val taskDateStr = arguments["taskDate"] as? String
             ?: "2025-12-18"
 
-        val taskDate = LocalDate.parse(taskDateStr)
+        val taskDate = runCatching {
+            LocalDate.parse(taskDateStr)
+        }.getOrDefault(LocalDate.parse("2025-12-18"))
         return taskService.createTask(title, description, taskDate)
     }
 
