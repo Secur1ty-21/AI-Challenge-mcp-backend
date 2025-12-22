@@ -1,8 +1,8 @@
-package ru.yamost.mcp.demo.mcpdemo.feature.task.db
+package ru.yamost.mcp.demo.mcpdemo.tool.task.db
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import ru.yamost.mcp.demo.mcpdemo.feature.task.db.model.Task
+import ru.yamost.mcp.demo.mcpdemo.tool.task.db.model.Task
 import java.time.LocalDate
 
 @Repository

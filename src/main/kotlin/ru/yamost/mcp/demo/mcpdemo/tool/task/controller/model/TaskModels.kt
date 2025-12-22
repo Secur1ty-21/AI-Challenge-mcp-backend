@@ -1,4 +1,4 @@
-package ru.yamost.mcp.demo.mcpdemo.feature.task.controller.model
+package ru.yamost.mcp.demo.mcpdemo.tool.task.controller.model
 
 data class CreateTaskRequest(
     val title: String,

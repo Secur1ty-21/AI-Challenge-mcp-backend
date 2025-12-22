@@ -16,7 +16,9 @@ build/
 bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
-
+/src/main/resources/application-local.properties
+/src/main/resources/application.properties
+.env
 ### IntelliJ IDEA ###
 .idea
 *.iws

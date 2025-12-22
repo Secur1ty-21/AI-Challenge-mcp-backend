@@ -1,10 +1,10 @@
-package ru.yamost.mcp.demo.mcpdemo.feature.task.controller
+package ru.yamost.mcp.demo.mcpdemo.tool.task.controller
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.yamost.mcp.demo.mcpdemo.feature.task.controller.model.TaskResponse
-import ru.yamost.mcp.demo.mcpdemo.feature.task.db.TaskRepository
-import ru.yamost.mcp.demo.mcpdemo.feature.task.db.model.Task
+import ru.yamost.mcp.demo.mcpdemo.tool.task.controller.model.TaskResponse
+import ru.yamost.mcp.demo.mcpdemo.tool.task.db.TaskRepository
+import ru.yamost.mcp.demo.mcpdemo.tool.task.db.model.Task
 import java.time.LocalDate
 import java.time.LocalDateTime
 

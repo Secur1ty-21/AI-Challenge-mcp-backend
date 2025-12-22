@@ -1,4 +1,4 @@
-package ru.yamost.mcp.demo.mcpdemo.feature.task.db.model
+package ru.yamost.mcp.demo.mcpdemo.tool.task.db.model
 
 import jakarta.persistence.*
 import java.time.LocalDate
