@@ -29,7 +29,17 @@ dependencies {
 
     //DB
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("com.h2database:h2")
+    //implementation("com.h2database:h2")
+
+    // PostgreSQL + pgvector
+    implementation("org.postgresql:postgresql")
+    implementation("com.pgvector:pgvector:0.1.4")
+
+    // HTTP клиент для Ollama
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    // JSON
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
 
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")

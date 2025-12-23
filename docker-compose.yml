@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: mcp_postgres
+    environment:
+      POSTGRES_DB: mcp_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: mcp_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  postgres_:
+  ollama_:
