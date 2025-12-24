@@ -9,6 +9,6 @@ class EmbeddingConfig {
     var documentsPath: String = ""
     var ollamaUrl: String = "http://localhost:11434"
     var ollamaModel: String = "nomic-embed-text"
-    var chunkSize: Int = 512
-    var chunkOverlap: Int = 50
+    var chunkSize: Int = 64
+    var chunkOverlap: Int = 10
 }

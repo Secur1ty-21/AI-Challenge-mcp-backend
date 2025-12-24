@@ -12,7 +12,6 @@ import ru.yamost.mcp.demo.mcpdemo.tool.Tool
 import java.io.File
 import java.util.concurrent.Executors
 
-@Component
 class AdbTool(
     private val adbConfig: AdbConfig
 ) : Tool {

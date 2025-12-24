@@ -1,8 +1,6 @@
 package ru.yamost.mcp.demo.mcpdemo.tool.embedding.model
 
-import com.pgvector.PGvector
 import jakarta.persistence.*
-import ru.yamost.mcp.demo.mcpdemo.tool.embedding.data.VectorAttributeConverter
 import java.time.LocalDateTime
 
 @Entity

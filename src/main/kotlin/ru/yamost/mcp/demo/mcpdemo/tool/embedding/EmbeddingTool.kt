@@ -116,14 +116,26 @@ class EmbeddingTool(
             ?: throw IllegalArgumentException("Parameter 'query' is required for search action")
 
         val limit = (arguments["limit"] as? Number)?.toInt() ?: 5
+        val similarityThreshold = (arguments["similarityThreshold"] as? Number)?.toDouble() ?: 0.75
 
         return try {
             val results = indexingService.searchSimilar(query, limit)
             mapOf(
                 "success" to true,
                 "query" to query,
+                "threshold" to similarityThreshold,
                 "resultsCount" to results.size,
-                "results" to results
+                "results" to results.map { result ->
+                    mapOf(
+                        "fileName" to result.fileName,
+                        "chunkIndex" to result.chunkIndex,
+                        "contentPreview" to result.content.take(200),
+                        "similarityScore" to "%.3f".format(result.similarityScore),
+                        "relevance" to if (result.similarityScore!! > 0.85) "Высокая"
+                        else if (result.similarityScore > 0.75) "Средняя"
+                        else "Низкая"
+                    )
+                }
             )
         } catch (e: Exception) {
             mapOf(

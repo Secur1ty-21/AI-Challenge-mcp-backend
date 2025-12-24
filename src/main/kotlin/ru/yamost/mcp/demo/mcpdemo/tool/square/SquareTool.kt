@@ -10,7 +10,6 @@ import ru.yamost.mcp.demo.mcpdemo.ToolCallResult
 import ru.yamost.mcp.demo.mcpdemo.ToolInfo
 import ru.yamost.mcp.demo.mcpdemo.tool.Tool
 
-@Component
 class SquareTool : Tool {
 
     override fun getInfo(): ToolInfo {

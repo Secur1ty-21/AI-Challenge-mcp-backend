@@ -27,13 +27,13 @@ class TextChunkingService(
         return chunks
     }
 
-    fun chunkTextBySentences(text: String): List<String> {
-        val sentences = text.split(Regex("(?<=[.!?])\\s+"))
+    fun chunkTextByWords(text: String): List<String> {
+        val words = text.split(' ')
         val chunks = mutableListOf<String>()
         var currentChunk = StringBuilder()
 
-        for (sentence in sentences) {
-            if (currentChunk.length + sentence.length > config.chunkSize) {
+        for (word in words) {
+            if (currentChunk.length + word.length > config.chunkSize) {
                 if (currentChunk.isNotEmpty()) {
                     chunks.add(currentChunk.toString().trim())
 
@@ -43,7 +43,7 @@ class TextChunkingService(
                     currentChunk = StringBuilder(overlapWords.joinToString(" ") + " ")
                 }
             }
-            currentChunk.append(sentence).append(" ")
+            currentChunk.append(word).append(" ")
         }
 
         if (currentChunk.isNotEmpty()) {

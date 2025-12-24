@@ -15,7 +15,6 @@ import ru.yamost.mcp.demo.mcpdemo.tool.task.controller.TaskService
 import ru.yamost.mcp.demo.mcpdemo.tool.task.controller.model.TaskResponse
 import java.time.LocalDate
 
-@Component
 class TasksTool(
     private val taskService: TaskService
 ) : Tool {

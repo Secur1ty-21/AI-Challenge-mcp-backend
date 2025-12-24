@@ -1,6 +1,5 @@
 package ru.yamost.mcp.demo.mcpdemo.tool.embedding.service
 
-import com.pgvector.PGvector
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.yamost.mcp.demo.mcpdemo.tool.embedding.EmbeddingConfig
@@ -79,7 +78,7 @@ class DocumentIndexingService(
         val content = Files.readString(filePath)
 
         // Разбиваем на чанки
-        val textChunks = chunkingService.chunkTextBySentences(content)
+        val textChunks = chunkingService.chunkTextByWords(content)
 
         if (textChunks.isEmpty()) {
             return 0
@@ -111,18 +110,26 @@ class DocumentIndexingService(
         return chunks.size
     }
 
-    fun searchSimilar(query: String, limit: Int = 5): List<SearchResult> {
+    fun searchSimilar(
+        query: String,
+        limit: Int = 5,
+        similarityThreshold: Double = 0.75
+    ): List<SearchResult> {
         val queryEmbedding = embeddingService.generateEmbedding(query)
-        val embeddingStr = queryEmbedding.joinToString(",", "[", "]")
+        val queryEmbeddingStr = queryEmbedding.joinToString(",", "[", "]")
+        val searchResults = repository.findSimilarChunksRAG(
+            queryEmbedding = queryEmbeddingStr,
+            similarityThreshold = similarityThreshold,
+            limit = limit
+        )
 
-        val chunks = repository.findSimilarChunks(embeddingStr, limit)
-
-        return chunks.map { chunk ->
+        return searchResults.map { result ->
             SearchResult(
-                fileName = chunk.fileName,
-                filePath = chunk.filePath,
-                content = chunk.content,
-                chunkIndex = chunk.chunkIndex
+                fileName = result.fileName,
+                filePath = result.filePath,
+                content = result.content,
+                chunkIndex = result.chunkIndex,
+                similarityScore = result.cosineSimilarity
             )
         }
     }
@@ -151,7 +158,8 @@ data class SearchResult(
     val fileName: String,
     val filePath: String,
     val content: String,
-    val chunkIndex: Int
+    val chunkIndex: Int,
+    val similarityScore: Double? = null
 )
 
 data class IndexStats(
