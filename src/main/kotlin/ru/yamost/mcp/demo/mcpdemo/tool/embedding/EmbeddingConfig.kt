@@ -11,4 +11,6 @@ class EmbeddingConfig {
     var ollamaModel: String = "nomic-embed-text"
     var chunkSize: Int = 64
     var chunkOverlap: Int = 10
+    var rerankEnabled: Boolean = true
+    var rerankTopK: Int = 10
 }

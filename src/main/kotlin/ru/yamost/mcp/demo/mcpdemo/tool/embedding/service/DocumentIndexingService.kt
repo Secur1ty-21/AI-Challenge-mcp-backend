@@ -17,7 +17,8 @@ class DocumentIndexingService(
     private val config: EmbeddingConfig,
     private val chunkingService: TextChunkingService,
     private val embeddingService: OllamaEmbeddingService,
-    private val repository: DocumentChunkRepository
+    private val repository: DocumentChunkRepository,
+    private val reranker: Reranker
 ) {
 
     private val supportedExtensions = setOf("txt", "md", "java", "kt", "py", "js", "ts")
@@ -117,21 +118,56 @@ class DocumentIndexingService(
     ): List<SearchResult> {
         val queryEmbedding = embeddingService.generateEmbedding(query)
         val queryEmbeddingStr = queryEmbedding.joinToString(",", "[", "]")
+
+        val fetchLimit = if (config.rerankEnabled) {
+            maxOf(limit * 3, config.rerankTopK)
+        } else {
+            limit
+        }
+
         val searchResults = repository.findSimilarChunksRAG(
             queryEmbedding = queryEmbeddingStr,
             similarityThreshold = similarityThreshold,
-            limit = limit
+            limit = fetchLimit
         )
 
-        return searchResults.map { result ->
-            SearchResult(
-                fileName = result.fileName,
-                filePath = result.filePath,
-                content = result.content,
-                chunkIndex = result.chunkIndex,
-                similarityScore = result.cosineSimilarity
-            )
+        val results = if (config.rerankEnabled && searchResults.isNotEmpty()) {
+            val rerankableResults = searchResults.map { result ->
+                RerankableResult(
+                    content = result.content,
+                    originalScore = result.cosineSimilarity,
+                    metadata = mapOf(
+                        "fileName" to result.fileName,
+                        "filePath" to result.filePath,
+                        "chunkIndex" to result.chunkIndex
+                    )
+                )
+            }
+
+            val rerankedResults = reranker.rerank(query, rerankableResults, limit)
+
+            rerankedResults.map { rerankResult ->
+                SearchResult(
+                    fileName = rerankResult.metadata["fileName"] as String,
+                    filePath = rerankResult.metadata["filePath"] as String,
+                    content = rerankResult.content,
+                    chunkIndex = rerankResult.metadata["chunkIndex"] as Int,
+                    similarityScore = rerankResult.rerankScore
+                )
+            }
+        } else {
+            searchResults.take(limit).map { result ->
+                SearchResult(
+                    fileName = result.fileName,
+                    filePath = result.filePath,
+                    content = result.content,
+                    chunkIndex = result.chunkIndex,
+                    similarityScore = result.cosineSimilarity
+                )
+            }
         }
+
+        return results
     }
 
     fun getIndexStats(): IndexStats {
