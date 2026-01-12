@@ -92,7 +92,7 @@ class EmbeddingTool(
             content = listOf(
                 ContentItem(
                     type = "text",
-                    text = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(result)
+                    text = objectMapper.writeValueAsString(result)
                 )
             )
         )
