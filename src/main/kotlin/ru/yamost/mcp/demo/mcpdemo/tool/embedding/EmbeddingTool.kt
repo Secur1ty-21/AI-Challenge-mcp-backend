@@ -14,7 +14,8 @@ import ru.yamost.mcp.demo.mcpdemo.tool.embedding.service.DocumentIndexingService
 
 @Component
 class EmbeddingTool(
-    private val indexingService: DocumentIndexingService
+    private val indexingService: DocumentIndexingService,
+    private val config: EmbeddingConfig
 ) : Tool {
 
     private val objectMapper = jacksonObjectMapper()
@@ -37,7 +38,11 @@ class EmbeddingTool(
                     ),
                     "limit" to PropertySchema(
                         type = "number",
-                        description = "Максимальное количество результатов поиска (по умолчанию 5)"
+                        description = "Максимальное количество результатов поиска (по умолчанию 10)"
+                    ),
+                    "similarityThreshold" to PropertySchema(
+                        type = "number",
+                        description = "Минимальный порог схожести (по умолчанию 0.3)"
                     )
                 ),
                 required = listOf("action")
@@ -53,8 +58,8 @@ class EmbeddingTool(
                     request = "Найти похожие документы",
                     params = mapOf(
                         "action" to "search",
-                        "query" to "Kotlin coroutines",
-                        "limit" to 5
+                        "query" to "Tool classes",
+                        "limit" to 10
                     )
                 ),
                 FewShotExample(
@@ -115,11 +120,11 @@ class EmbeddingTool(
         val query = arguments["query"] as? String
             ?: throw IllegalArgumentException("Parameter 'query' is required for search action")
 
-        val limit = (arguments["limit"] as? Number)?.toInt() ?: 5
-        val similarityThreshold = (arguments["similarityThreshold"] as? Number)?.toDouble() ?: 0.75
+        val limit = (arguments["limit"] as? Number)?.toInt() ?: config.defaultLimit
+        val similarityThreshold = (arguments["similarityThreshold"] as? Number)?.toDouble() ?: config.similarityThreshold
 
         return try {
-            val results = indexingService.searchSimilar(query, limit)
+            val results = indexingService.searchSimilar(query, limit, similarityThreshold)
             mapOf(
                 "success" to true,
                 "query" to query,
@@ -128,12 +133,10 @@ class EmbeddingTool(
                 "results" to results.map { result ->
                     mapOf(
                         "fileName" to result.fileName,
+                        "filePath" to result.filePath,
                         "chunkIndex" to result.chunkIndex,
-                        "contentPreview" to result.content.take(200),
-                        "similarityScore" to "%.3f".format(result.similarityScore),
-                        "relevance" to if (result.similarityScore!! > 0.85) "Высокая"
-                        else if (result.similarityScore > 0.75) "Средняя"
-                        else "Низкая"
+                        "content" to result.content,
+                        "similarityScore" to "%.3f".format(result.similarityScore)
                     )
                 }
             )
